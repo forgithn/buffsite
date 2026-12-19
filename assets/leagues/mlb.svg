@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="MLB">
+  <circle cx="60" cy="60" r="58" fill="#1d4ed8"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="3"/>
+  <text x="60" y="61" text-anchor="middle" dominant-baseline="central" fill="#ffffff"
+        font-family="Inter, Segoe UI, Arial, Helvetica, sans-serif" font-weight="800"
+        font-size="34" letter-spacing="0.5">MLB</text>
+</svg>

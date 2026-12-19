@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Channel and player pages carry noindex meta tags and are left out of the sitemap.
+Sitemap: https://buffstreamse.site/sitemap.xml

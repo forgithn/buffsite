@@ -1,0 +1,2400 @@
+﻿/* ===========================================================================
+   StreamEast â the whole site, one stylesheet.
+
+   Every page loads only this file: index, channel, player, contact,
+   privacy, dmca and disclaimer. Sections below are in page order:
+
+     1  tokens            6  match cards
+     2  reset             7  community links
+     3  utilities         8  article
+     4  header            9  document pages
+     5  hero + controls  10  channel / player
+                         11  adverts + footer
+
+   NOTE FOR ANYONE EDITING: app.js writes the match cards and filters them
+   by setting card.style.display to "block" or "none". .match-card has to
+   lay out correctly as a block element â put any grid or flex on a child,
+   never on .match-card itself.
+   =========================================================================== */
+
+/* ====================================================== 1. tokens ======= */
+
+:root {
+  /* Surfaces */
+  --bg: #f2f5f9;
+  --bg-tint: #e4ebf5;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --surface-3: #edf0f5;
+  --line: #dde2ea;
+  --line-strong: #c6ced9;
+
+  /* Text */
+  --ink: #0c1118;
+  --ink-2: #4d5868;
+  --ink-3: #7a8596;
+
+  /* Brand and state. Red carries the brand and "on air"; amber means
+     "about to start". Everything else stays neutral on purpose, so a live
+     fixture is the only thing shouting on the page. */
+  --brand: #d81f2a;
+  --brand-ink: #a5151e;
+  --brand-wash: #fdeced;
+  --brand-line: #f6c9cc;
+  --soon: #a85c08;
+  --soon-wash: #fdf4e6;
+  --soon-line: #f0ddb6;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(12, 17, 24, .05);
+  --shadow-2: 0 2px 4px rgba(12, 17, 24, .05), 0 8px 24px -14px rgba(12, 17, 24, .22);
+  --shadow-3: 0 4px 10px rgba(12, 17, 24, .06), 0 22px 50px -22px rgba(12, 17, 24, .3);
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* Rhythm. One column, centred, nothing beside it. */
+  --shell: 940px;
+  --gap: 18px;
+  --header-h: 58px;
+
+  /* Type */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Barlow Condensed', 'Inter', 'Segoe UI', sans-serif;
+
+  --ease: cubic-bezier(.33, .9, .34, 1);
+  color-scheme: light;
+}
+
+/* ======================================================= 2. reset ======= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-stick, var(--header-h)) + 14px);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* One soft wash behind the top of the page so the wide margins either
+   side of the column do not read as flat grey. No texture: the diagonal
+   grain that used to sit here showed up as visible stripes. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--bg-tint) 0, transparent 420px);
+}
+
+img,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--brand-ink);
+  text-underline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  text-wrap: pretty;
+  font-weight: 800;
+  letter-spacing: -.018em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* =================================================== 3. utilities ======= */
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 2000;
+  padding: 10px 18px;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  font-weight: 700;
+  text-decoration: none;
+  transition: top .18s var(--ease);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .14s var(--ease), background-color .16s var(--ease),
+    border-color .16s var(--ease), color .16s var(--ease);
+}
+
+.btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--brand-ink);
+}
+
+.btn-ghost {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+/* "Back to the schedule", used on every secondary page */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 16px;
+  padding: 9px 16px 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-1);
+  transition: color .16s var(--ease), border-color .16s var(--ease), transform .16s var(--ease);
+}
+
+.back-btn:hover {
+  color: var(--brand-ink);
+  border-color: var(--brand-line);
+  transform: translateX(-2px);
+}
+
+.back-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* ====================================================== 4. header ======= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow .2s var(--ease);
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 10px 22px -20px rgba(12, 17, 24, .7);
+}
+
+.header-inner {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #f05252, #b01212);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(176, 18, 18, .32);
+}
+
+.brand-word {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand-word b {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+
+/* Three sport links in the bar, as plain text. Each one is a .filter-chip,
+   so the single handler in app.js drives the bar and the rail together. */
+.header-sports {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header-sport {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .16s var(--ease);
+}
+
+.header-sport:hover {
+  color: var(--ink);
+}
+
+.header-sport:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.header-sport[aria-pressed="true"] {
+  color: var(--brand-ink);
+}
+
+@media (max-width: 760px) {
+  .header-sports {
+    gap: 16px;
+  }
+
+  .header-sport {
+    font-size: 13px;
+  }
+}
+
+/* Below this the brand and three links stop fitting on one line; the rail
+   above the board carries every sport anyway. */
+@media (max-width: 470px) {
+  .header-sports {
+    display: none;
+  }
+}
+
+
+/* Anchored to the shell, so the panel lines up with the right edge of
+   the content rather than the edge of the window. */
+.site-header.has-filters .header-inner {
+  position: relative;
+}
+
+
+
+
+/* A phone has no room for the brand, eight switches and a button on one
+   line, so on a phone the switches live in the menu instead. */
+@media (max-width: 760px) {
+  /* Full-bleed panel, so it goes back to hanging off the header. */
+  .site-header.has-filters .header-inner {
+    position: static;
+  }
+
+
+  .site-header.has-filters .header-nav {
+    width: auto;
+    top: var(--header-stick, var(--header-h));
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - var(--header-stick, var(--header-h)));
+    overflow-y: auto;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+}
+
+
+
+
+
+
+
+
+
+@media (max-width: 760px) {
+
+  .header-nav {
+    position: absolute;
+    top: var(--header-stick, var(--header-h));
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px 16px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+  }
+
+  .header-nav.is-open {
+    display: flex;
+  }
+
+  .header-nav a {
+    padding: 11px 13px;
+    border-radius: var(--r-md);
+    font-size: 15px;
+  }
+}
+
+/* ========================================== 5. hero + board controls ==== */
+
+.main-wrapper {
+  flex: 1 0 auto;
+  padding: 20px 0 36px;
+}
+
+/* The hero is a light panel. The schedule is the point of the page, so
+   the introduction stays readable without taking the whole fold. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 22px 26px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-1);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand), #f05252 45%, transparent);
+}
+
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.hero-eyebrow .live-dot {
+  background: var(--brand);
+}
+
+/* The Eastern Time clock, which used to need a sidebar of its own. */
+.et-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.et-chip .et-time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.et-chip .et-zone {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.hero h1 {
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.14;
+  letter-spacing: -.03em;
+}
+
+.hero-lede {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+
+.hero-stats {
+  display: flex;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.hero-stat {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 11px 14px;
+  background: var(--surface-2);
+}
+
+.hero-stat+.hero-stat {
+  border-left: 1px solid var(--line);
+}
+
+.hero-stat dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.hero-stat dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat.is-live dd {
+  color: var(--brand);
+}
+
+@media (max-width: 620px) {
+  .hero {
+    padding: 18px 16px 16px;
+    border-radius: var(--r-lg);
+  }
+
+  .hero-stat {
+    padding: 9px 10px;
+  }
+
+  .hero-stat dd {
+    font-size: 21px;
+  }
+}
+
+/* Only the search box is left here: the sport switches moved up into the
+   header, which is what stays pinned while the board scrolls. */
+.board-controls {
+  margin-bottom: 14px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 11px 40px 11px 42px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: var(--shadow-1);
+  transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
+}
+
+.search-box input::placeholder {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.search-box input:focus {
+  outline: 0;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(216, 31, 42, .16);
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 13px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  fill: var(--ink-3);
+}
+
+.search-box input:focus~.search-icon {
+  fill: var(--brand);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  width: 25px;
+  height: 25px;
+  display: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.search-clear:hover {
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+}
+
+.search-box.has-value .search-clear {
+  display: grid;
+}
+
+.board-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+}
+
+.page-date {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.board-count {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================= 6. match cards ======= */
+
+.match-card {
+  /* display stays block: app.js toggles it. */
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 9px;
+  padding: 13px 16px 13px 19px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition: transform .18s var(--ease), border-color .18s var(--ease),
+    box-shadow .18s var(--ease);
+}
+
+/* Status rail down the left edge. :has() repaints it from whatever badge
+   app.js put in, with no extra class to keep in step. */
+.match-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--line-strong);
+  transition: background-color .18s var(--ease);
+}
+
+.match-card:has(.live-badge)::before {
+  background: var(--brand);
+}
+
+.match-card:has(.soon-badge)::before {
+  background: var(--soon);
+}
+
+.match-card:has(.live-badge) {
+  border-color: var(--brand-line);
+}
+
+.match-card:hover,
+.match-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.match-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.league-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 11px 4px 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.league-badge img {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.match-date {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.match-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 132px;
+  align-items: center;
+  gap: 10px;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -.01em;
+}
+
+/* The second side mirrors the first, so the two lean on the divider. */
+.match-row .team:nth-of-type(2) {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+/* A hairline well behind each crest. Many badges are white-on-transparent
+   and would otherwise disappear into the card. */
+.team img {
+  width: 33px;
+  height: 33px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.vs {
+  justify-self: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Kick-off, and how long until it */
+.match-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  min-width: 0;
+  text-align: right;
+}
+
+.match-time {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.countdown {
+  min-height: 19px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  background: var(--brand);
+  color: #fff;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  line-height: 1.5;
+}
+
+.soon-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background: var(--soon-wash);
+  border: 1px solid var(--soon-line);
+  color: var(--soon);
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.starts-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a small clock face, drawn rather than fetched */
+.starts-in::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--ink-3);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink-3), var(--ink-3)) 50% 1.5px / 1.4px 3px no-repeat,
+    linear-gradient(var(--ink-3), var(--ink-3)) 50% 50% / 3.4px 1.4px no-repeat;
+  background-origin: content-box;
+}
+
+.ended-note {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.7s var(--ease) infinite;
+}
+
+@keyframes live-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: .4;
+    transform: scale(.82);
+  }
+}
+
+/* Cards stack on narrow screens: four columns of fixture data do not fit
+   a phone, so kick-off moves onto its own line under the two sides. */
+@media (max-width: 640px) {
+  .match-card {
+    padding: 11px 12px 11px 15px;
+    border-radius: var(--r-md);
+  }
+
+  .match-head {
+    margin-bottom: 9px;
+  }
+
+  .match-row {
+    grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .team {
+    font-size: 13.5px;
+    gap: 8px;
+  }
+
+  .team img {
+    width: 27px;
+    height: 27px;
+  }
+
+  .vs {
+    font-size: 11.5px;
+  }
+
+  .match-info {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+    text-align: left;
+  }
+
+  .match-time {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .team {
+    font-size: 12.5px;
+    gap: 6px;
+  }
+
+  .team img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Skeleton rows, matched to the real card height so the list does not
+   jump when the schedule lands. */
+.match-skeleton {
+  height: 98px;
+  margin-bottom: 9px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+.match-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(12, 17, 24, .05), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.4s linear infinite;
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 640px) {
+  .match-skeleton {
+    height: 126px;
+  }
+}
+
+.match-status,
+.no-matches,
+.no-league {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 42px 22px;
+  margin-bottom: 10px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+
+.match-status svg,
+.no-matches svg,
+.no-league svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  fill: var(--ink-3);
+}
+
+.match-status h3,
+.no-matches h3,
+.no-league h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.match-status p,
+.no-matches p,
+.no-league p {
+  max-width: 44ch;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.query-text {
+  color: var(--brand-ink);
+}
+
+.match-retry {
+  margin-top: 14px;
+  padding: 9px 20px;
+  background: var(--brand);
+  border: 0;
+  border-radius: var(--r-md);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.match-retry:hover {
+  background: var(--brand-ink);
+}
+
+/* ============================================ 7. community links ======== */
+
+/* Sits at the foot of the schedule, two across. */
+.join-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (max-width: 560px) {
+  .join-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.join-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .16s var(--ease), border-color .16s var(--ease),
+    box-shadow .16s var(--ease);
+}
+
+.join-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.join-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.join-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.join-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.join-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.join-sub {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.join-card .chev {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: var(--ink-3);
+  transition: transform .16s var(--ease), fill .16s var(--ease);
+}
+
+.join-card:hover .chev {
+  transform: translateX(3px);
+  fill: var(--brand);
+}
+
+/* ============================================ 7b. sport rail =========== */
+/* A dark rail of icon tiles above the board. Each tile is a real
+   .filter-chip inside .js-league-filter, so the existing handler in app.js
+   drives it and the header pills stay in sync with it.
+
+   The twelve tiles share the row equally (flex-basis 0) instead of carrying
+   a fixed width, which is what keeps the rail inside the 940px shell at
+   every desktop width rather than overflowing it. Below 760px there is no
+   honest way to fit twelve, so the row becomes a scroller. */
+
+.sport-rail {
+  min-width: 0;
+  margin-top: 14px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.sport-rail-track {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sport-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 11px 4px 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .16s var(--ease), background-color .16s var(--ease),
+    border-color .16s var(--ease), color .16s var(--ease);
+}
+
+.sport-tile:hover {
+  transform: translateY(-1px);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.sport-tile:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.sport-tile-logo {
+  width: 32px;
+  height: 32px;
+  /* Real league marks, not cropped badges: contain keeps a wide wordmark
+     such as the NCAA or WWE logo whole instead of slicing it to a circle. */
+  object-fit: contain;
+}
+
+.sport-tile-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected tile. The reference marks the active sport with a coloured ring
+   and matching label; red is this site's equivalent of that orange. */
+.sport-tile[aria-pressed="true"] {
+  background: var(--brand-wash);
+  border-color: var(--brand-line);
+  box-shadow: inset 0 0 0 1px var(--brand-line);
+  color: var(--brand-ink);
+}
+
+.sport-tile[aria-pressed="true"]:hover {
+  background: var(--brand-wash);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+@media (max-width: 760px) {
+  .sport-rail {
+    padding: 8px;
+  }
+  .sport-rail-track {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* Fade the right edge so an overflowing row reads as scrollable. */
+    -webkit-mask-image: linear-gradient(90deg, #000 0 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(90deg, #000 0 calc(100% - 18px), transparent);
+  }
+  .sport-rail-track::-webkit-scrollbar {
+    display: none;
+  }
+  .sport-tile {
+    flex: 0 0 72px;
+    padding: 10px 4px 8px;
+  }
+  .sport-tile-logo {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sport-tile {
+    transition: none;
+  }
+  .sport-tile:hover {
+    transform: none;
+  }
+}
+
+/* ===================================================== 8. article ======= */
+
+.container7 {
+  margin-top: 28px;
+  padding: 30px 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-1);
+}
+
+@media (max-width: 620px) {
+  .container7 {
+    padding: 22px 16px;
+    border-radius: var(--r-lg);
+  }
+}
+
+.prose>*+* {
+  margin-top: 1.05em;
+}
+
+.prose h2 {
+  margin-top: 2em;
+  padding-top: .85em;
+  border-top: 1px solid var(--line);
+  font-size: clamp(20px, 2.6vw, 25px);
+  color: var(--brand);
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: clamp(17px, 2.2vw, 19px);
+  color: var(--ink);
+}
+
+.prose p,
+.prose li {
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.72;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose li+li {
+  margin-top: .45em;
+}
+
+.prose li::marker {
+  color: var(--brand);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 1.4em;
+  font-size: 14.5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.prose th {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose td {
+  padding: 12px 14px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose tbody tr:hover td {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* The article copy fills the panel width. The shell is already narrow
+   enough (940px) to keep the line length readable, so an extra measure
+   here only left an empty gutter down the right-hand side. */
+
+/* The copy ships with its own furniture: a hub of six numbered sport
+   cards, a comparison table and a numbered FAQ grid. */
+.buffstreams-sports-hub {
+  margin-top: 2.2em;
+}
+
+.buffstreams-sports-hub>header>span {
+  display: inline-block;
+  margin-bottom: 11px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--brand-wash);
+  border: 1px solid var(--brand-line);
+  color: var(--brand-ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.buffstreams-sports-hub>header h2,
+.buffstreams-sports-hub>footer h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.buffstreams-sports-hub>header p,
+.buffstreams-sports-hub>footer p {
+  margin-top: .8em;
+}
+
+.buffstreams-sports-hub>footer {
+  margin-top: 1.9em;
+  padding-top: 1.3em;
+  border-top: 1px solid var(--line);
+}
+
+.sports-grid,
+.sports-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 13px;
+  margin-top: 1.6em;
+}
+
+.sports-grid>article,
+.sports-details-grid>article {
+  display: flex;
+  flex-direction: column;
+  padding: 17px 19px 19px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition: transform .18s var(--ease), border-color .18s var(--ease),
+    box-shadow .18s var(--ease);
+}
+
+.sports-grid>article:hover,
+.sports-details-grid>article:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.sports-grid>article>span,
+.sports-details-grid>article>span {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.sports-grid>article>h3,
+.sports-details-grid>article>h3 {
+  margin-top: 7px;
+  font-size: 16.5px;
+  line-height: 1.34;
+  max-width: none;
+}
+
+.sports-grid>article>p,
+.sports-details-grid>article>p {
+  margin-top: 9px;
+  font-size: 14.5px;
+  line-height: 1.68;
+  max-width: none;
+}
+
+.container7 table th:first-child,
+.container7 table td:first-child {
+  width: 30%;
+  min-width: 145px;
+}
+
+.container7 table td:first-child strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* The questions are a stack of native <details> rows. No script is
+   involved: the browser handles opening, closing and keyboard access,
+   and the answers stay in the HTML while closed so they are still
+   indexed and still match the FAQPage data. */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1.6em;
+}
+
+.faq-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease),
+    background-color .18s var(--ease);
+}
+
+.faq-item:hover {
+  border-color: var(--line-strong);
+}
+
+.faq-item[open] {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.faq-q {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safari and older Chrome draw their own triangle on a summary. */
+.faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.faq-q::marker {
+  content: '';
+}
+
+.faq-q:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: var(--r-lg);
+}
+
+.faq-q h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  max-width: none;
+  transition: color .18s var(--ease);
+}
+
+.faq-item:hover .faq-q h3,
+.faq-item[open] .faq-q h3 {
+  color: var(--brand-ink);
+}
+
+/* The marker is a chevron drawn from two borders, so it needs no image
+   and turns to point down when the row opens. */
+.faq-mark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  position: relative;
+  border-radius: 50%;
+  background: var(--surface-3);
+  transition: background-color .18s var(--ease);
+}
+
+.faq-mark::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: translate(-50%, -70%) rotate(45deg);
+  transition: transform .22s var(--ease), border-color .18s var(--ease);
+}
+
+.faq-item[open] .faq-mark {
+  background: var(--brand-wash);
+}
+
+.faq-item[open] .faq-mark::before {
+  border-color: var(--brand);
+  transform: translate(-50%, -20%) rotate(225deg);
+}
+
+.faq-a {
+  padding: 0 18px 17px;
+}
+
+.faq-a p {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.72;
+  max-width: none;
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .faq-q {
+    gap: 11px;
+    padding: 13px 14px;
+  }
+
+  .faq-q h3 {
+    font-size: 15px;
+  }
+
+  .faq-a {
+    padding: 0 14px 15px;
+  }
+}
+
+/* ============================================= 9. document pages ======== */
+
+/* contact, privacy, dmca, disclaimer */
+.doc-wrap {
+  flex: 1 0 auto;
+  padding-bottom: 36px;
+}
+
+.doc-page {
+  padding: 34px 38px 38px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-1);
+}
+
+.doc-page h1 {
+  font-size: clamp(22px, 3.1vw, 28px);
+  letter-spacing: -.03em;
+  margin-bottom: .2em;
+}
+
+.doc-page h1::after {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+@media (max-width: 640px) {
+  .doc-page {
+    padding: 24px 18px 28px;
+    border-radius: var(--r-lg);
+  }
+}
+
+.email-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 15px 17px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--r-md);
+}
+
+.email-box .eyebrow {
+  flex: 1 0 100%;
+}
+
+.email-box input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.email-box input:focus {
+  outline: 0;
+}
+
+/* ========================================= 10. channel / player ========= */
+
+.page-layout,
+.player-wrap {
+  flex: 1 0 auto;
+  padding-bottom: 36px;
+}
+
+.player-wrap {
+  padding-top: 18px;
+}
+
+/* ---- channel: the fixture ---- */
+
+.fixture-card {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 18px;
+  background: linear-gradient(140deg, #1b222e 0%, #121821 55%, #0c1118 100%);
+  color: #fff;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-3);
+  isolation: isolate;
+}
+
+.fixture-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(115deg,
+      rgba(255, 255, 255, .035) 0 2px,
+      transparent 2px 13px);
+  -webkit-mask-image: linear-gradient(100deg, #000 0 40%, transparent 80%);
+  mask-image: linear-gradient(100deg, #000 0 40%, transparent 80%);
+}
+
+.fixture-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, .09);
+}
+
+.fixture-league {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .78);
+}
+
+.fixture-league img {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.fixture-time {
+  flex: 0 0 auto;
+  padding: 5px 13px;
+  border-radius: var(--r-pill);
+  background: rgba(216, 31, 42, .18);
+  border: 1px solid rgba(255, 90, 100, .3);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: #ff9ba2;
+}
+
+.fixture-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 28px 20px 32px;
+}
+
+.fixture-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: center;
+}
+
+.fixture-side img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  padding: 9px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 50%;
+}
+
+/* Two h1s would be wrong; these are sized by class instead. */
+.fixture-side h1 {
+  font-size: clamp(17px, 2.6vw, 23px);
+  color: #fff;
+}
+
+.fixture-vs {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .34);
+}
+
+@media (max-width: 620px) {
+  .fixture-card {
+    border-radius: var(--r-lg);
+  }
+
+  .fixture-top {
+    padding: 11px 14px;
+  }
+
+  .fixture-teams {
+    gap: 9px;
+    padding: 20px 12px 24px;
+  }
+
+  .fixture-side img {
+    width: 52px;
+    height: 52px;
+    padding: 6px;
+  }
+}
+
+.fixture-empty,
+.player-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 52px 22px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xl);
+}
+
+.fixture-empty h1,
+.player-empty h1 {
+  font-size: 23px;
+}
+
+.fixture-empty p,
+.player-empty p {
+  max-width: 46ch;
+  color: var(--ink-2);
+}
+
+/* ---- channel: the sources ---- */
+
+.table-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.table-head {
+  padding: 15px 19px;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-head h2 {
+  font-size: 17px;
+}
+
+.table-head p {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.streamer-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.streamer-table th {
+  padding: 10px 18px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.streamer-table td {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.streamer-table tbody tr {
+  cursor: pointer;
+  transition: background-color .15s var(--ease);
+}
+
+.streamer-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.streamer-table tbody tr:hover,
+.streamer-table tbody tr:focus-visible {
+  background: var(--surface-2);
+}
+
+.cell-name {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cell-mute {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-action {
+  text-align: right;
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Rating tiers. These were an emoji before, which read as decoration
+   rather than as data and did not survive a screen reader. */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rating::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+.rating-gold {
+  color: #a9710f;
+}
+
+.rating-silver {
+  color: #646f7f;
+}
+
+.rating-bronze {
+  color: #975a33;
+}
+
+.watch-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--brand);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color .15s var(--ease);
+}
+
+.streamer-table tbody tr:hover .watch-btn,
+.streamer-table tbody tr:focus-visible .watch-btn {
+  background: var(--brand-ink);
+}
+
+/* ---- player ---- */
+
+.btn-back span {
+  display: inline;
+}
+
+@media (max-width: 520px) {
+  .btn-back span {
+    display: none;
+  }
+
+  .btn-back {
+    padding-inline: 12px;
+  }
+}
+
+.iframe-container {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: #000;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-3);
+}
+
+@supports not (aspect-ratio: 16 / 9) {
+  .iframe-container {
+    height: 0;
+    padding-bottom: 56.25%;
+  }
+}
+
+.iframe-container iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player-note {
+  margin: 11px 2px 18px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 620px) {
+  .iframe-container {
+    border-radius: var(--r-md);
+  }
+}
+
+/* ========================================== 11. adverts + footer ======== */
+
+/* An advert container that never filled is an empty strip with a close
+   button on it. :has() is live, so each appears when its advert lands. */
+#footerAdWrap:not(:has(iframe, ins, img, video)),
+.side-ad:not(:has(iframe, ins, img, video)),
+.sidebar-ad:not(:has(iframe, ins, img, video)) {
+  display: none;
+}
+
+.ad-container,
+.ad-center {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: var(--gap);
+}
+
+.ad-container iframe,
+.ad-center iframe,
+.sidebar-ad iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 90px !important;
+  border: 0;
+  margin-inline: auto;
+}
+
+@media (min-width: 769px) {
+
+  .ad-container iframe,
+  .ad-center iframe {
+    width: 728px !important;
+  }
+}
+
+.sidebar-ad {
+  padding: 10px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.side-ad {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  padding: 4px;
+}
+
+.left-ad {
+  left: 10px;
+}
+
+.right-ad {
+  right: 10px;
+}
+
+/* The column is centred and narrow, so rail adverts need a wide window. */
+@media (max-width: 1400px) {
+  .side-ad {
+    display: none;
+  }
+}
+
+.close-ad {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+  z-index: 10;
+}
+
+#footerAdWrap {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 950;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0;
+  background: rgba(255, 255, 255, .94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  transition: transform .35s var(--ease);
+}
+
+.footerAdInner {
+  width: 100%;
+  max-width: 728px;
+  display: flex;
+  justify-content: center;
+}
+
+.footerClose {
+  position: absolute;
+  right: 10px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--brand);
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- footer ---- */
+
+.site-footer {
+  margin-top: 40px;
+  padding: 28px 0 22px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* Centred stack: brand, the disclaimer, then the page links under a rule.
+   The links live only here â the header carries no menu. */
+.footer-brand {
+  justify-content: center;
+}
+
+.footer-disclaimer {
+  max-width: 104ch;
+  margin: 14px auto 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.footer-links a {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  transition: color .16s var(--ease), text-decoration-color .16s var(--ease);
+}
+
+.footer-links a:hover {
+  color: var(--brand-ink);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 700px) {
+  .footer-disclaimer {
+    font-size: 12.5px;
+  }
+
+  .footer-links {
+    gap: 8px 16px;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   AdCash runPop injects <div id="dontfoid"> as a transparent
+   full-viewport click-catcher at z-index 2147483647. It never removes
+   itself, so it swallows every click on the page (match cards, streamer
+   rows, even the video iframe). Letting clicks pass through keeps the
+   element in place so the ad script keeps working, but it no longer
+   steals the click. Remove this rule to restore the popunder behaviour.
+   --------------------------------------------------------------------- */
+#dontfoid {
+  pointer-events: none !important;
+}
+
+
+
+/* Contact page: our Telegram / Discord links in the email-box slot */
+.email-box a {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  transition: border-color .16s var(--ease), color .16s var(--ease);
+}
+.email-box a:hover { border-color: var(--brand); color: var(--brand-ink); }
+
+/* ---- Hero: our Buffstreams Article text + CTA ---- */
+.hero h1 .green { color: var(--brand); }
+.hero-actions { margin: 14px 0 2px; }
+.hero-actions .btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: var(--r-md);
+  background: var(--brand); color: #fff;
+  font-size: 14px; font-weight: 700; text-decoration: none;
+  transition: background-color .16s ease;
+}
+.hero-actions .btn:hover { background: var(--brand-ink); text-decoration: none; }
+
+/* ---- Our article blocks (verbatim markup from Buffstreams Article) ---- */
+.prose .toc { margin: 0 0 26px; padding: 16px 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.prose .toc-title { margin: 0 0 10px; font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-3); }
+.prose .toc-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.prose .toc-list a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); font-size: 13px; font-weight: 600; text-decoration: none; }
+.prose .toc-list a:hover { border-color: var(--brand-line); color: var(--brand-ink); }
+.prose .sec-head { margin-top: 34px; margin-bottom: 10px; }
+.prose .sec-head .tag { display: inline-block; margin-bottom: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--brand); }
+.prose .sec-head h2 { margin-top: 0; }
+.prose .sec-head p { margin-bottom: 0; }
+.prose .features-grid, .prose .sports-grid, .prose .sources-grid { display: grid; gap: 14px; margin: 20px 0 8px; }
+.prose .features-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.prose .sports-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.prose .sources-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.prose .feature, .prose .sport { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 16px; }
+.prose .feature .fi { margin-bottom: 8px; font-size: 22px; line-height: 1; }
+.prose .feature h3 { margin: 0 0 6px; font-size: 16px; }
+.prose .feature p { margin: 0; font-size: 14px; }
+.prose .sport { text-align: center; }
+.prose .sport .icon { display: block; margin-bottom: 6px; font-size: 26px; line-height: 1; }
+.prose .sport .name { font-family: var(--font-display); font-size: 18px; font-weight: 700; text-transform: uppercase; line-height: 1.15; color: var(--ink); }
+.prose .sport .sub { margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
+.prose .source { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.prose .source:hover { border-color: var(--brand-line); color: var(--brand-ink); text-decoration: none; }
+.prose .source .s-ic { font-size: 17px; line-height: 1; }
+.prose .note { margin: 6px 0; padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: var(--r-md); color: var(--ink-2); font-size: 14.5px; }
+.prose #faq { margin-top: 20px; }
+
+/* ---- Player page: Back to Matches pill row ---- */
+.player-wrap > .shell > .back-btn { margin-top: 0; }
+.brand-logo { display: block; width: 210px; height: auto; object-fit: contain; }
+@media (max-width: 640px) { .brand-logo { width: 180px; } }
+.brand-mark.brand-icon { display: block; width: 34px; height: 34px; border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
